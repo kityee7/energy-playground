@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Energy Playground</title>
+<meta name="description" content="Bend a track with your finger and watch energy change shape. Dynamics, Chapter 4.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--soft:#50607f;--red:#d90f0f;--blue:#1717c9;--page:#e9f0fa;--grid:#d5e3f5;--line:#a9bbd6;--peach:#fde6d3;--good:#0a6b35;--goodbg:#dff5e7;--badbg:#fde3e3;--bad:#a80d0d}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:18px/1.45 "Atkinson Hyperlegible",Verdana,sans-serif}
+header{padding:10px 16px 6px;max-width:1160px;margin:auto}
+h1{font-size:1.12rem;line-height:1.2;margin:0;color:var(--blue)}
+nav{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:2px solid var(--blue)}
+nav div{display:grid;grid-template-columns:repeat(2,1fr);max-width:1160px;margin:auto}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+nav button{min-height:52px;border:0;background:none;font-weight:700;padding:0 2px;border-radius:8px 8px 0 0}
+nav button[aria-selected=true]{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid #f08a00;outline-offset:2px}
+main{max-width:1160px;margin:auto;display:grid}
+.fig{background:#fff;border-bottom:1px solid var(--line);position:relative}
+.fig svg{display:block;width:100%;height:auto;max-height:52vh;user-select:none;-webkit-user-select:none}
+.panel{padding:14px 16px 40px;min-width:0}
+.panel h2{font-size:1.25rem;line-height:1.3;margin:0 0 10px}
+.panel p{margin:0 0 10px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button,.btn{flex:1 1 0;min-height:52px;min-width:52px;border:2px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.m,i{font-family:"STIX Two Text",Cambria,Georgia,serif}
+.m{font-size:1.18em}
+sub{font-size:.7em;line-height:0}
+.sign{background:var(--peach);padding:10px 12px;margin:14px 0;border-radius:4px}
+.fb{padding:12px;border-radius:4px;margin:0 0 12px}
+.fb:empty{display:none}
+.fb.good{background:var(--goodbg);color:var(--good)}.fb.bad{background:var(--badbg);color:var(--bad)}.fb.info{background:var(--peach)}
+.fb div+div{margin-top:6px}
+.act{display:flex;gap:8px;flex-wrap:wrap}
+.btn.go{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;flex:1 1 100%;min-height:58px;font-size:1.1rem}
+footer{max-width:1160px;margin:auto;padding:0 16px 28px;color:var(--soft);font-size:1rem}
+svg text{font-family:"STIX Two Text",Cambria,Georgia,serif;font-size:21px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+@media(min-width:860px){
+ header{padding:22px 24px 14px}h1{font-size:1.9rem}
+ main{grid-template-columns:minmax(0,1.25fr) minmax(360px,1fr);gap:28px;padding:24px;align-items:start}
+ .fig{border:1px solid var(--line);position:sticky;top:78px}.fig svg{max-height:calc(100vh - 110px)}
+ .panel{padding:0}
+}
+@media(max-height:480px) and (orientation:landscape) and (max-width:859px){
+ main{grid-template-columns:1fr 1fr}.fig{position:sticky;top:54px;align-self:start}.fig svg{max-height:calc(100vh - 56px)}nav button{min-height:46px}
+}
+.r{color:var(--red)}.b{color:var(--blue)}
+svg .it{font-style:italic}svg .tr{fill:var(--red)}svg .tb{fill:var(--blue)}
+.seg{margin-bottom:10px}
+.wide{width:100%;margin-bottom:12px}
+[hidden]{display:none!important}
+.fig{line-height:0}#touch{position:absolute;inset:0;touch-action:none;cursor:grab}
+.seg button{font-weight:700}.seg small{display:block;font-weight:400;font-size:.9rem;line-height:1.2}
+.lead{font-size:1.15rem}
+svg .sm{font-size:16px;font-family:"Atkinson Hyperlegible",Verdana,sans-serif}svg text.wh{fill:#fff;stroke:none}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px;padding:0;list-style:none}.key span{display:inline-block;width:15px;height:15px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.find{list-style:none;margin:0 0 14px;padding:0}.find li{background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 12px 10px 48px;margin-bottom:8px;position:relative;min-height:52px}
+.find li:before{content:"?";position:absolute;left:11px;top:10px;width:27px;height:27px;line-height:27px;border-radius:50%;text-align:center;font-weight:700;background:var(--line);color:#fff}
+.find .yes{border-color:var(--good);background:var(--goodbg)}.find .yes:before{content:"★";background:var(--good)}
+.find b{display:block}.find .new{outline:4px solid #f7b500}
+.toast{position:sticky;top:56px;z-index:4}
+</style>
+</head>
+<body>
+<header><h1>Energy Playground</h1></header>
+<main><div class="fig" id="fig"></div><section class="panel" id="panel"></section></main>
+<footer>Dynamics by SaraLKY. Chapter 4: work and energy.</footer>
+<script>
+const KEY='energyPlayground';
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PI=Math.PI,lim=(x,a,b)=>Math.min(b,Math.max(a,x)),sm=x=>x*x*(3-2*x);
+const m=s=>`<span class="m">${s}</span>`,PEN='stroke="#14213d" stroke-width="2"';
+const txt=(x,y,t,c='',a='middle')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}" dominant-baseline="central">${t}</text>`;
+const VW=400;let VH=290,label='';
+$('#fig').innerHTML='<div id="art"></div><div id="touch"></div>';
+const show=b=>$('#art').innerHTML=`<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${label}">${b}${fx()}</svg>`;
+// finger or mouse position in drawing units
+const where=e=>{const s=$('#art svg'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());return[p.x,p.y]};
+let down=()=>false,move=()=>{},up=()=>{},held=false;
+$('#touch').addEventListener('pointerdown',e=>{held=down(...where(e))!==false;if(held)$('#touch').setPointerCapture(e.pointerId)});
+$('#touch').addEventListener('pointermove',e=>{if(held)move(...where(e))});
+['pointerup','pointercancel'].forEach(t=>$('#touch').addEventListener(t,()=>{if(held){held=false;up()}}));
+let tick=()=>{},tab='';
+let last=0;const frame=t=>{const dt=Math.min(.033,(t-(last||t))/1000);last=t;if(party>0)party-=dt;tick(dt);requestAnimationFrame(frame)};
+
+// ---------- discoveries ----------
+let party=0,found={};
+try{found=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const fx=()=>{if(party<=0)return '';let s='';const k=1-party/2;for(let i=0;i<34;i++){const x=(i*73)%400,y=((i*47)%150)+k*240-90;s+=`<rect x="${x}" y="${y}" width="8" height="8" rx="1" fill="${['#e23b3b','#f7b500','#1717c9','#1c8a4b','#d14fb0'][i%5]}" transform="rotate(${i*40+k*400} ${x} ${y})"/>`}return s};
+const list=(L,id='')=>{const n=L.filter(x=>found[x[0]]).length;$('#count').textContent=n===L.length?'You found them all!':`${n} of ${L.length} found`;$('#find').innerHTML=L.map(([k,d,g])=>found[k]?`<li class="yes ${k===id?'new':''}"><b>${d}</b>${g}</li>`:`<li>${d}</li>`).join('')};
+function hit(L,k){if(found[k])return;found[k]=1;try{localStorage.setItem(KEY,JSON.stringify(found))}catch(e){}party=2;list(L,k);const f=$('#fb'),g=L.find(x=>x[0]===k);f.className='fb good toast';f.innerHTML=`<b>★ Discovery!</b> ${g[2]}`;clearTimeout(hit.t);hit.t=setTimeout(()=>{f.className='fb';f.innerHTML=''},9000)}
+const FIND='<div class="fb" id="fb" role="status"></div><h2>Things to discover</h2><p id="count"></p><ul class="find" id="find"></ul><button class="btn wide" id="wipe">Hide the discoveries again</button>';
+const wipe=L=>$('#wipe').onclick=()=>{L.forEach(x=>delete found[x[0]]);try{localStorage.setItem(KEY,JSON.stringify(found))}catch(e){}list(L)};
+const press=(id,on)=>$(id).setAttribute('aria-pressed',!!on);
+
+// ---------- the track. Everything is drawn from five points that a finger can move ----------
+label='A cart on a track that can be reshaped';VH=300;
+const XS=[46,122,200,278,352],GY=262,U=25;           // U is the height of one unit of energy
+const HOME=[6.2,1.2,3.6,1.2,3];
+let h=HOME.slice(),spring=false,rough=false,grab=-1,c,trail=[],best=0;
+const COL={T:'#1c9a50',g:'#2f55e0',e:'#e23b3b',f:'#f08a00'};
+const LS=62,SP=11;
+const H=x=>{if(x<=XS[0]+18)return h[0];const X=[XS[0]+18,...XS.slice(1)];for(let i=1;i<5;i++)if(x<=X[i]){const u=(x-X[i-1])/(X[i]-X[i-1]);return h[i-1]+(h[i]-h[i-1])*(1-Math.cos(PI*u))/2}return h[4]};
+const Y=v=>GY-v*U,V=x=>spring&&x<LS?((LS-x)/SP)**2*1.35:0,slope=x=>(H(x+2)-H(x-2))*U/4;
+function reset(){c={x:spring?LS-22:LS,dir:1,heat:0,turns:0,wait:.5,stop:false,won:0,top:0};c.E=H(c.x)+V(c.x);c.T=0;trail=[]}
+const DISC=[
+ ['star','Make the cart reach the star.',`Height energy turned into speed energy, and back again. That is how a coaster moves with no engine.`],
+ ['wall','Build a hill that the cart cannot climb.',`On a smooth track the cart never gets higher than its start. It has no extra energy for that.`],
+ ['jump','Now beat that hill. The spring can help.',`The squeezed spring stored energy and gave it to the cart. More energy, higher climb.`],
+ ['dip','Make one very deep dip. Watch the tube there.',`The lowest point is the fastest point. Nearly all the energy is speed energy.`],
+ ['swing','Trap the cart between two hills on a smooth track.',`It goes back and forth and never tires. The tube stays the same length. That is conservation of energy.`],
+ ['heat','Make the track rough and wait until the cart stops.',`Friction did negative work. The energy did not vanish. It turned into heat.`]];
+const got=k=>hit(DISC,k);
+function roll(dt){
+ if(c.wait>0){c.wait-=dt;return}if(!spring&&h[1]>=h[0]-.05)c.stop=true;if(c.stop)return; // uphill from the start: it cannot leave
+ for(let i=0;i<4;i++){
+  const kin=x=>c.E-c.heat-H(x)-V(x),t=kin(c.x),g=slope(c.x),flat=Math.abs(g)<.05;
+  if(t<.1&&flat&&V(c.x)<.01&&c.x<XS[0]+18&&c.dir<0){c.dir=1;c.turns++}
+  const v=78*Math.sqrt(Math.max(t,.05))/Math.hypot(1,g),d=v*dt/4,nx=c.x+c.dir*d;
+  if(rough&&c.x>XS[0]+24){const w=d*.011;if(w>=t){if(Math.abs(g)<.011*U+.02){c.heat+=Math.max(0,t);c.stop=true;got('heat');break}c.dir=g>0?-1:1;c.x+=c.dir*.3;continue}c.heat+=w}
+  if(kin(nx)<=0&&kin(nx)<t){c.turns++;if(c.dir>0&&nx>XS[1]&&!spring&&!rough)got('wall');if(c.turns>5&&!rough)got('swing');c.dir=-c.dir;continue}
+  c.x=nx;if(c.x>=XS[4]){c.x=XS[4];c.won=1.6;c.stop=true;got('star');if(spring&&c.top>h[0]+.25)got('jump');break}}
+ c.T=Math.max(0,c.E-c.heat-H(c.x)-V(c.x));c.top=Math.max(c.top,c.x>XS[1]?H(c.x):0);
+ if(H(c.x)<.5&&c.T>5)got('dip')}
+function cart(x,y,a,t,done){
+ const e=done?'M-4 -31q4 7 8 0':c.stop?'M-4 -27q4 -5 8 0':'M-4 -30q4 5 8 0',w=lim(t/6,0,1)*26;
+ return `<g transform="translate(${x} ${y}) rotate(${a})">${w>4?`<path d="M${-c.dir*26} -14h${-c.dir*w}M${-c.dir*26} -24h${-c.dir*w*.7}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`:''}<path d="M-14 -14Q-16 -44 0 -44T14 -14Z" fill="#d14fb0" ${PEN}/><circle cx="-5" cy="-34" r="3.6" fill="#fff" ${PEN}/><circle cx="6" cy="-34" r="3.6" fill="#fff" ${PEN}/><circle cx="${-5+c.dir}" cy="-34" r="1.6" fill="#14213d"/><circle cx="${6+c.dir}" cy="-34" r="1.6" fill="#14213d"/><path d="${e}" fill="none" stroke="#14213d" stroke-width="2"/><path d="M-22 -18H22L18 -5H-18Z" fill="#f7b500" ${PEN}/><circle cx="-11" cy="-4" r="5" fill="#14213d"/><circle cx="11" cy="-4" r="5" fill="#14213d"/></g>`}
+function star(x,y,r){let d='';for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,q=i%2?r*.45:r;d+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return `<path d="${d}Z" fill="#f7b500" ${PEN}/>`}
+function drawAll(){
+ let d='';for(let x=0;x<=400;x+=4)d+=(x?'L':'M')+x+' '+Y(H(x)).toFixed(1);
+ let s=`<rect width="400" height="300" fill="#cdeaf8"/><circle cx="356" cy="32" r="17" fill="#ffd54a"/><path d="M0 60q30 -18 60 0M150 40q26 -16 52 0" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`;
+ s+=`<path d="M0 ${Y(h[0])}H400" stroke="#14213d" stroke-width="1.5" stroke-dasharray="4 7"/>`+txt(394,Y(h[0])-11,'start height','sm','end');
+ s+=`<path d="${d}V300H0Z" fill="#a5d68f"/><path d="${d}" fill="none" stroke="#14213d" stroke-width="9"/><path d="${d}" fill="none" stroke="${rough?'#b06a00':'#fff'}" stroke-width="4" ${rough?'stroke-dasharray="4 4"':''}/>`;
+ trail.forEach((q,i)=>s+=`<circle cx="${q[0]}" cy="${q[1]}" r="${2+5*i/trail.length}" fill="${q[2]}" opacity="${.75*i/trail.length}"/>`);
+ if(spring){const y=Y(h[0])-15,e=Math.min(LS,c.x)-20;let z=`M3 ${y}`;for(let i=0;i<7;i++)z+=`L${3+(e-3)*(i+.5)/7} ${y+(i%2?8:-8)}`;s+=`<path d="M3 ${y-18}V${y+15}" stroke="#14213d" stroke-width="7"/><path d="${z}L${e} ${y}" fill="none" stroke="${COL.e}" stroke-width="4" stroke-linejoin="round"/>`}
+ s+=star(XS[4]+24,Y(h[4])-34,c.won?19:14);
+ s+=cart(c.x,Y(H(c.x))-4,-Math.atan(slope(c.x))*180/PI,c.T,c.won);
+ XS.forEach((x,i)=>{const y=Y(h[i]);s+=`<circle cx="${x}" cy="${y+22}" r="${grab===i?17:14}" fill="#fff" stroke="#14213d" stroke-width="3"/><path d="M${x} ${y+13}v18M${x-5} ${y+18}l5 -6 5 6M${x-5} ${y+26}l5 6 5 -6" fill="none" stroke="#14213d" stroke-width="2.5"/>`});
+ show(s);tube()}
+// one tube holds all the energy. Only the colours move
+function tube(){
+ const full=380/11.3,p=[['T',c.T],['g',H(c.x)],['e',V(c.x)],['f',c.heat]];let x=10,s='';
+ p.forEach(([k,v])=>{const w=v*full;s+=`<rect x="${x}" y="10" width="${Math.max(0,w)}" height="38" fill="${COL[k]}"/>`;if(w>30)s+=txt(x+w/2,29,{T:'speed',g:'height',e:'spring',f:'heat'}[k],'sm wh');x+=w});
+ $('#tube').innerHTML=`<svg viewBox="0 0 400 58" role="img" aria-label="Energy tube" style="display:block;width:100%"><rect x="6" y="6" width="388" height="46" rx="14" fill="#fff"/><clipPath id="q"><rect x="10" y="10" width="380" height="38" rx="10"/></clipPath><g clip-path="url(#q)">${s}</g><rect x="8" y="8" width="384" height="42" rx="12" fill="none" stroke="#14213d" stroke-width="4"/><path d="M20 16H380" stroke="#fff" stroke-width="4" opacity=".45" stroke-linecap="round"/></svg>`}
+$('#panel').innerHTML=`<div id="tube"></div><ul class="key"><li><span style="background:${COL.T}"></span>Speed, ${m('<i>T</i>')}</li><li><span style="background:${COL.g}"></span>Height, ${m('<i>V</i><sub>g</sub>')}</li><li><span style="background:${COL.e}"></span>Spring, ${m('<i>V</i><sub>e</sub>')}</li><li><span style="background:${COL.f}"></span>Heat from friction</li></ul>
+ <p class="lead"><b>Drag the white dots to bend the track.</b> Watch the colours move in the tube.</p>
+ <div class="seg"><button id="sp">Spring</button><button id="ro">Rough track</button><button id="go">Start again</button></div>${FIND}`;
+const ui=()=>{press('#sp',spring);press('#ro',rough)};
+$('#sp').onclick=()=>{spring=!spring;ui();reset()};$('#ro').onclick=()=>{rough=!rough;ui();reset()};$('#go').onclick=reset;
+down=(x,y)=>{let b=42;grab=-1;XS.forEach((q,i)=>{const d=Math.hypot(x-q,y-Y(h[i])-14);if(d<b){b=d;grab=i}});return grab>=0};
+move=(x,y)=>{h[grab]=lim((GY-(y-20))/U,.2,8);reset()};up=()=>{grab=-1;reset()};
+tick=dt=>{if(grab<0){const t0=c.x;roll(dt);if(c.won>0&&(c.won-=dt)<=0)reset();if(Math.abs(c.x-t0)>.2){const v=[[c.T,COL.T],[H(c.x),COL.g],[V(c.x),COL.e]].sort((a,b)=>b[0]-a[0])[0][1];trail.push([c.x,Y(H(c.x))-22,v]);if(trail.length>34)trail.shift()}else if(trail.length)trail.shift()}drawAll()};
+ui();reset();list(DISC);wipe(DISC);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
